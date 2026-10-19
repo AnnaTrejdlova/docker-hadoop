@@ -1,7 +1,6 @@
 FROM debian:13
 
-RUN apt-get update && DEBIAN_FRONTEND=noninteractive
-RUN apt-get install -y --no-install-recommends \
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       wget \
       apt-transport-https \
       ca-certificates \
@@ -14,7 +13,7 @@ RUN apt-get install -y --no-install-recommends \
       neovim
 
 # Optional tools: MRJob in Python
-RUN apt-get install -y --no-install-recommends \
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       python3 \
       python3-pip \
       git
@@ -27,11 +26,12 @@ RUN update-ca-certificates \
     && wget -O - https://packages.adoptium.net/artifactory/api/gpg/key/public | tee /etc/apt/keyrings/adoptium.asc \
     && echo "deb [signed-by=/etc/apt/keyrings/adoptium.asc] https://packages.adoptium.net/artifactory/deb $(. /etc/os-release && echo $VERSION_CODENAME) main" | tee /etc/apt/sources.list.d/adoptium.list
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       temurin-8-jdk \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && ln -s /usr/lib/jvm/temurin-8-jdk-$(dpkg --print-architecture) /usr/lib/jvm/java-8
 
-ENV JAVA_HOME=/usr/lib/jvm/temurin-8-jdk-amd64/
+ENV JAVA_HOME=/usr/lib/jvm/java-8
 
 RUN curl -O https://downloads.apache.org/hadoop/common/KEYS
 
@@ -47,7 +47,8 @@ RUN set -x \
     && tar -xvf /tmp/hadoop.tar.gz -C /opt/ \
     && rm /tmp/hadoop.tar.gz*
 
-RUN ln -s /opt/hadoop-$HADOOP_VERSION/etc/hadoop /etc/hadoop
+RUN ln -s /opt/hadoop-$HADOOP_VERSION /opt/hadoop \
+    && ln -s /opt/hadoop-$HADOOP_VERSION/etc/hadoop /etc/hadoop
 
 RUN mkdir /opt/hadoop-$HADOOP_VERSION/logs
 
