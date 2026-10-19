@@ -6,7 +6,18 @@ and provides support for Python 3.13 development using MRJob
 - Hadoop v3.3.6
 - based on Debian 13
 - Python 3.13
-- Patched mrjob for Python 3.13 support
+- Patched mrjob for Python 3.13 support: [AnnaTrejdlova/mrjob](https://github.com/AnnaTrejdlova/mrjob) (branch `python3.13`)
+
+## Running MRJob locally
+
+The containers already have Python 3.13 and the patched mrjob installed.
+To run the examples on your own machine (e.g. `python wordcount.py -r inline rhyme.txt`), you need **Python 3.7 or newer**
+(tested with 3.7, 3.8 and 3.13).
+Upstream mrjob 0.7.4 does not work on Python 3.12+, because it imports `distutils` and `pipes`, which were removed from the standard library.
+Install the patched fork together with `packaging`, which it needs but does not declare:
+```
+  pip install packaging git+https://github.com/AnnaTrejdlova/mrjob.git@python3.13#egg=mrjob
+```
 
 # Hadoop Docker
 
