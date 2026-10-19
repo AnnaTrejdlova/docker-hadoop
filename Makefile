@@ -1,20 +1,21 @@
-DOCKER_NETWORK = docker-hadoop_default
+DOCKER_NETWORK = hadoop_net
 ENV_FILE = hadoop.env
-current_branch := $(shell git rev-parse --abbrev-ref HEAD)
+IMAGE_TAG = latest
+BUILD_ARGS = --build-arg BASE_TAG=$(IMAGE_TAG)
 build:
-	docker build -t bde2020/hadoop-base:$(current_branch) ./base
-	docker build -t bde2020/hadoop-namenode:$(current_branch) ./namenode
-	docker build -t bde2020/hadoop-datanode:$(current_branch) ./datanode
-	docker build -t bde2020/hadoop-resourcemanager:$(current_branch) ./resourcemanager
-	docker build -t bde2020/hadoop-nodemanager:$(current_branch) ./nodemanager
-	docker build -t bde2020/hadoop-historyserver:$(current_branch) ./historyserver
-	docker build -t bde2020/hadoop-submit:$(current_branch) ./submit
+	docker build -t annatr/hadoop-base:$(IMAGE_TAG) ./base
+	docker build $(BUILD_ARGS) -t annatr/hadoop-namenode:$(IMAGE_TAG) ./namenode
+	docker build $(BUILD_ARGS) -t annatr/hadoop-datanode:$(IMAGE_TAG) ./datanode
+	docker build $(BUILD_ARGS) -t annatr/hadoop-resourcemanager:$(IMAGE_TAG) ./resourcemanager
+	docker build $(BUILD_ARGS) -t annatr/hadoop-nodemanager:$(IMAGE_TAG) ./nodemanager
+	docker build $(BUILD_ARGS) -t annatr/hadoop-historyserver:$(IMAGE_TAG) ./historyserver
+	docker build $(BUILD_ARGS) -t annatr/hadoop-submit:$(IMAGE_TAG) ./submit
 
 wordcount:
-	docker build -t hadoop-wordcount ./submit
-	docker run --network ${DOCKER_NETWORK} --env-file ${ENV_FILE} bde2020/hadoop-base:$(current_branch) hdfs dfs -mkdir -p /input/
-	docker run --network ${DOCKER_NETWORK} --env-file ${ENV_FILE} bde2020/hadoop-base:$(current_branch) hdfs dfs -copyFromLocal -f /opt/hadoop-3.2.1/README.txt /input/
-	docker run --network ${DOCKER_NETWORK} --env-file ${ENV_FILE} hadoop-wordcount
-	docker run --network ${DOCKER_NETWORK} --env-file ${ENV_FILE} bde2020/hadoop-base:$(current_branch) hdfs dfs -cat /output/*
-	docker run --network ${DOCKER_NETWORK} --env-file ${ENV_FILE} bde2020/hadoop-base:$(current_branch) hdfs dfs -rm -r /output
-	docker run --network ${DOCKER_NETWORK} --env-file ${ENV_FILE} bde2020/hadoop-base:$(current_branch) hdfs dfs -rm -r /input
+	docker build $(BUILD_ARGS) -t annatr/hadoop-submit:$(IMAGE_TAG) ./submit
+	docker run --network ${DOCKER_NETWORK} --env-file ${ENV_FILE} annatr/hadoop-base:$(IMAGE_TAG) hdfs dfs -mkdir -p /input/
+	docker run --network ${DOCKER_NETWORK} --env-file ${ENV_FILE} annatr/hadoop-base:$(IMAGE_TAG) hdfs dfs -copyFromLocal -f /opt/hadoop/README.txt /input/
+	docker run --network ${DOCKER_NETWORK} --env-file ${ENV_FILE} annatr/hadoop-submit:$(IMAGE_TAG)
+	docker run --network ${DOCKER_NETWORK} --env-file ${ENV_FILE} annatr/hadoop-base:$(IMAGE_TAG) hdfs dfs -cat /output/*
+	docker run --network ${DOCKER_NETWORK} --env-file ${ENV_FILE} annatr/hadoop-base:$(IMAGE_TAG) hdfs dfs -rm -r /output
+	docker run --network ${DOCKER_NETWORK} --env-file ${ENV_FILE} annatr/hadoop-base:$(IMAGE_TAG) hdfs dfs -rm -r /input

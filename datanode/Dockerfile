@@ -1,6 +1,5 @@
-FROM annatr/hadoop-3.3.6-base
-
-MAINTAINER Ivan Ermilov <ivan.s.ermilov@gmail.com>
+ARG BASE_TAG=latest
+FROM annatr/hadoop-base:${BASE_TAG}
 
 HEALTHCHECK CMD curl -f http://localhost:9864/ || exit 1
 
