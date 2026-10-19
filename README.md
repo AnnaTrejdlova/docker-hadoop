@@ -11,9 +11,14 @@ and provides support for Python 3.13 development using MRJob
 # Hadoop Docker
 
 ## Supported Hadoop Versions
-See repository branches for supported hadoop versions
+Hadoop 3.3.6 (set by `HADOOP_VERSION` in base/Dockerfile)
 
 ## Quick Start
+
+Build the images first (the service images are built `FROM annatr/hadoop-base`):
+```
+  make build
+```
 
 To deploy an example HDFS cluster, run:
 ```
@@ -25,31 +30,27 @@ Run example wordcount job:
   make wordcount
 ```
 
-Or deploy in swarm:
-```
-docker stack deploy -c docker-compose-v3.yml hadoop
-```
+`docker-compose` creates the docker network `hadoop_net` (see `docker network list`).
 
-`docker-compose` creates a docker network that can be found by running `docker network list`, e.g. `dockerhadoop_default`.
+The hadoop interfaces are published on localhost:
 
-Run `docker network inspect` on the network (e.g. `dockerhadoop_default`) to find the IP the hadoop interfaces are published on. Access these interfaces with the following URLs:
-
-* Namenode: http://<dockerhadoop_IP_address>:9870/dfshealth.html#tab-overview
-* History server: http://<dockerhadoop_IP_address>:8188/applicationhistory
-* Datanode: http://<dockerhadoop_IP_address>:9864/
-* Nodemanager: http://<dockerhadoop_IP_address>:8042/node
-* Resource manager: http://<dockerhadoop_IP_address>:8088/
+* Namenode: http://localhost:9870/dfshealth.html#tab-overview
+* Timeline server (application history): http://localhost:8188/applicationhistory
+* MapReduce JobHistory server: http://localhost:19888/jobhistory
+* Datanodes: http://localhost:9864/, http://localhost:9865/, http://localhost:9866/
+* Nodemanager: http://localhost:8042/node
+* Resource manager: http://localhost:8088/
 
 ## Configure Environment Variables
 
 The configuration parameters can be specified in the hadoop.env file or as environmental variables for specific services (e.g. namenode, datanode etc.):
 ```
-  CORE_CONF_fs_defaultFS=hdfs://namenode:8020
+  CORE_CONF_fs_defaultFS=hdfs://namenode:9000
 ```
 
-CORE_CONF corresponds to core-site.xml. fs_defaultFS=hdfs://namenode:8020 will be transformed into:
+CORE_CONF corresponds to core-site.xml. fs_defaultFS=hdfs://namenode:9000 will be transformed into:
 ```
-  <property><name>fs.defaultFS</name><value>hdfs://namenode:8020</value></property>
+  <property><name>fs.defaultFS</name><value>hdfs://namenode:9000</value></property>
 ```
 To define dash inside a configuration parameter, use triple underscore, such as YARN_CONF_yarn_log___aggregation___enable=true (yarn-site.xml):
 ```
