@@ -14,11 +14,11 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
 
 # Optional tools: MRJob in Python
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-      python3 \
+      python3.13 \
       python3-pip \
       git
 
-RUN pip3 install git+https://github.com/AnnaTrejdlova/mrjob.git@python3.13#egg=mrjob --break-system-packages
+RUN python3.13 -m pip install git+https://github.com/AnnaTrejdlova/mrjob.git@python3.13#egg=mrjob --break-system-packages
 
 # Add Eclipse Temurin repository for OpenJDK 8
 RUN update-ca-certificates \
